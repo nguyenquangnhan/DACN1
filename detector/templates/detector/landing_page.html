@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="alt">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>DeepTrust - Deepfake Detector</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --page-bg: #f8fafc;
+            --accent: #3b82f6;
+            --brand-text: rgba(0,0,0,0.85);
+            --panel-bg: rgba(255,255,255,1);
+            --muted-text: rgba(0,0,0,0.65);
+        }
+
+        html[data-theme="alt"] {
+            --page-bg: #0f172a;
+            --accent: #06b6d4;
+            --brand-text: #f8fafc;
+            --panel-bg: rgba(255,255,255,0.03);
+            --muted-text: rgba(255,255,255,0.75);
+        }
+
+        body {
+            background-color: var(--page-bg) !important;
+            color: var(--brand-text);
+            transition: all 0.3s ease;
+        }
+
+        .glass-panel {
+            background-color: var(--panel-bg) !important;
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .animated-gradient-text {
+          background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff, #ff0000);
+          background-size: 400%;
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          animation: rainbowShift 20s linear infinite;
+        }
+
+        @keyframes rainbowShift {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+
+        .btn-accent {
+            background-color: var(--accent) !important;
+            color: #ffffff !important;
+            transition: transform 0.2s;
+        }
+        .btn-accent:hover { transform: scale(1.05); opacity: 0.9; }
+
+        .logout-btn {
+            background: none; border: none; padding: 0;
+            font: inherit; cursor: pointer; color: #ef4444;
+        }
+        .logout-btn:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <nav class="glass-panel w-full px-8 sticky top-0 z-50">
+        <div class="container flex flex-col flex-wrap items-center justify-between py-4 mx-auto md:flex-row max-w-7xl">
+            <a href="{% url 'landing_page' %}" class="flex items-center font-black text-2xl animated-gradient-text">
+                DeepTrust<span style="color: var(--accent)">.</span>
+            </a>
+
+            <div class="inline-flex items-center ml-5 space-x-5 lg:justify-end">
+                {% if user.is_authenticated %}
+                    <span class="font-medium">Chào, {{ user.username }}</span>
+                    <form action="{% url 'logout' %}" method="post" class="inline">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-btn font-medium">Đăng xuất</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="font-medium hover:opacity-80">Đăng nhập</a>
+                    <a href="{% url 'register' %}" class="px-4 py-2 text-white btn-accent rounded-md shadow-sm font-medium">Đăng ký</a>
+                {% endif %}
+
+                <button id="themeToggle" class="w-10 h-10 flex items-center justify-center rounded-full border border-gray-500">
+                    <i id="themeIcon" class="fas fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <section class="px-2 py-32 md:px-0">
+        <div class="container items-center max-w-6xl px-8 mx-auto xl:px-5">
+            <div class="flex flex-wrap items-center sm:-mx-3">
+                <div class="w-full md:w-1/2 md:px-3">
+                    <div class="w-full pb-6 space-y-6 sm:max-w-md lg:max-w-lg md:space-y-4 lg:space-y-8 xl:space-y-9">
+                        <h1 class="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+                            <span class="block xl:inline">Bảo vệ sự thật với</span>
+                            <span class="block xl:inline" style="color:var(--accent)"> AI & Blockchain.</span>
+                        </h1>
+                        <p class="mx-auto text-base text-gray-400 sm:max-w-md lg:text-xl md:max-w-3xl" style="color: var(--muted-text)">
+                            Hệ thống phát hiện Deepfake chuyên nghiệp. Phân tích bởi InceptionV3 và niêm phong bất biến trên sổ cái Blockchain.
+                        </p>
+
+                        <div class="relative flex flex-col sm:flex-row sm:space-x-4">
+                            <a href="{% url 'upload_video' %}" class="flex items-center justify-center px-8 py-4 text-lg font-bold text-white btn-accent rounded-xl shadow-lg">
+                                Bắt đầu Phân tích
+                                <i class="fas fa-arrow-right ml-3"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/2">
+                    <div class="w-full h-auto overflow-hidden rounded-2xl shadow-2xl border border-gray-700">
+                        <img src="https://lawtrend.in/wp-content/uploads/2023/11/ai-deep-fake.jpeg" alt="deepfake illustration" class="w-full object-cover">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // THEME TOGGLE LOGIC
+        const THEME_KEY = 'df_theme';
+        const root = document.documentElement;
+        const toggleBtn = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+
+        function applyTheme(theme) {
+            if (theme === 'alt') {
+                root.setAttribute('data-theme', 'alt');
+                themeIcon.className = 'fas fa-sun';
+            } else {
+                root.removeAttribute('data-theme');
+                themeIcon.className = 'fas fa-moon';
+            }
+        }
+
+        const saved = localStorage.getItem(THEME_KEY) || 'alt';
+        applyTheme(saved);
+
+        toggleBtn.addEventListener('click', () => {
+            const isAlt = root.getAttribute('data-theme') === 'alt';
+            const next = isAlt ? 'default' : 'alt';
+            applyTheme(next);
+            localStorage.setItem(THEME_KEY, next);
+        });
+    </script>
+</body>
+</html>

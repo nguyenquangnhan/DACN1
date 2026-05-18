@@ -1,0 +1,128 @@
+{% extends 'detector/base.html' %}
+
+{% block title %}DeepTrust - Phân tích dữ liệu{% endblock %}
+
+{% block content %}
+<div class="flex flex-col items-center justify-center py-12 px-4 min-h-[80vh]">
+    <h1 class="text-4xl font-bold mb-4 text-center">Phân tích Hình ảnh / Video</h1>
+    <p class="text-gray-400 mb-8 text-center max-w-2xl">
+        Hệ thống AI InceptionV3 hỗ trợ cả định dạng ảnh và video. Dữ liệu sau khi phân tích sẽ được niêm phong tính toàn vẹn trên Blockchain Ganache.
+    </p>
+
+    <form method="post" enctype="multipart/form-data" class="glass-panel p-8 rounded-3xl shadow-2xl w-full max-w-lg border border-gray-600">
+        {% csrf_token %}
+
+        <div id="dropzone" class="mb-6 border-2 border-dashed border-gray-400 rounded-xl p-10 text-center hover:border-blue-400 transition duration-300 relative overflow-hidden group">
+
+            <div id="uploadIcon" class="text-gray-400 group-hover:text-blue-400 transition mb-3">
+                <i class="fas fa-cloud-upload-alt text-5xl"></i>
+            </div>
+
+            {{ form.upload_file }}
+
+            <h3 class="text-lg font-semibold mt-2">Kéo thả hoặc nhấp để chọn tệp</h3>
+            <p class="text-xs text-gray-500 mt-1">Hỗ trợ: MP4, AVI, JPG, PNG, WEBP</p>
+
+            <p id="fileNameDisplay" class="text-sm text-blue-400 font-bold mt-3 hidden"></p>
+        </div>
+
+        <div id="previewContainer" class="mb-6 hidden bg-black rounded-lg p-2 border border-gray-700 shadow-inner">
+            <video id="videoPreview" class="w-full rounded-md hidden max-h-64 object-contain" controls></video>
+            <img id="imgPreview" class="w-full rounded-md hidden max-h-64 object-contain" alt="Preview" />
+        </div>
+
+        <button type="submit" onclick="showLoading(event, this)" class="w-full py-4 rounded-xl text-white font-bold transition transform hover:scale-[1.02] hover:shadow-lg flex justify-center items-center" style="background-color: var(--accent);">
+            <i class="fas fa-shield-alt mr-2"></i> BẮT ĐẦU PHÂN TÍCH
+        </button>
+    </form>
+</div>
+
+<script>
+    (function(){
+        const fileInput = document.getElementById('{{ form.upload_file.id_for_label }}');
+        const previewContainer = document.getElementById('previewContainer');
+        const videoPreview = document.getElementById('videoPreview');
+        const imgPreview = document.getElementById('imgPreview');
+        const dropzone = document.getElementById('dropzone');
+        const fileNameDisplay = document.getElementById('fileNameDisplay');
+        const uploadIcon = document.getElementById('uploadIcon');
+
+        if(fileInput) {
+            // Cấu hình input vô hình đè lên dropzone
+            fileInput.style.position = 'absolute';
+            fileInput.style.top = '0';
+            fileInput.style.left = '0';
+            fileInput.style.width = '100%';
+            fileInput.style.height = '100%';
+            fileInput.style.opacity = '0';
+            fileInput.style.cursor = 'pointer';
+            fileInput.style.zIndex = '10';
+
+            // Xử lý hiệu ứng giao diện khi kéo tệp (Drag) lướt qua
+            ['dragenter', 'dragover'].forEach(eventName => {
+                fileInput.addEventListener(eventName, (e) => {
+                    dropzone.classList.add('border-blue-400', 'bg-blue-900', 'bg-opacity-20');
+                    uploadIcon.classList.add('text-blue-400');
+                });
+            });
+
+            // Xử lý hiệu ứng giao diện khi nhả tệp (Drop)
+            ['dragleave', 'drop'].forEach(eventName => {
+                fileInput.addEventListener(eventName, (e) => {
+                    dropzone.classList.remove('border-blue-400', 'bg-blue-900', 'bg-opacity-20');
+                    uploadIcon.classList.remove('text-blue-400');
+                });
+            });
+
+            // Lắng nghe sự kiện chọn/thả file để hiển thị Preview và Tên file
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (!file) {
+                    previewContainer.classList.add('hidden');
+                    fileNameDisplay.classList.add('hidden');
+                    return;
+                }
+
+                // Hiện tên file
+                fileNameDisplay.textContent = "Đã chọn: " + file.name;
+                fileNameDisplay.classList.remove('hidden');
+
+                const url = URL.createObjectURL(file);
+                previewContainer.classList.remove('hidden');
+
+                // Kiểm tra định dạng để hiển thị đúng thẻ video/img
+                if (file.type.startsWith('video/')) {
+                    videoPreview.src = url;
+                    videoPreview.classList.remove('hidden');
+                    imgPreview.classList.add('hidden');
+                } else if (file.type.startsWith('image/')) {
+                    imgPreview.src = url;
+                    imgPreview.classList.remove('hidden');
+                    videoPreview.classList.add('hidden');
+                }
+            });
+        }
+    })();
+
+    // Hàm showLoading đã được thêm logic chặn sự kiện (event.preventDefault) và hiện Alert
+    function showLoading(event, btn) {
+        const input = document.getElementById('{{ form.upload_file.id_for_label }}');
+
+        // KIỂM TRA: Nếu chưa chọn file
+        if (!input || input.files.length === 0) {
+            event.preventDefault(); // Chặn không cho form gửi dữ liệu
+            alert('⚠️ BẠN CHƯA CHỌN DỮ LIỆU!\n\nVui lòng tải lên một Video hoặc Hình ảnh trước khi bắt đầu phân tích.');
+            return; // Dừng thực thi hàm
+        }
+
+        // KHI ĐÃ CÓ FILE: Đổi trạng thái nút thành Đang xử lý
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> ĐANG XỬ LÝ AI & BLOCKCHAIN...';
+        btn.style.opacity = '0.7';
+        btn.style.pointerEvents = 'none'; // Ngăn bấm 2 lần
+
+        // Khóa mờ khu vực Dropzone để tránh thao tác chọn file khác khi đang upload
+        document.getElementById('dropzone').style.opacity = '0.5';
+        document.getElementById('dropzone').style.pointerEvents = 'none';
+    }
+</script>
+{% endblock %}

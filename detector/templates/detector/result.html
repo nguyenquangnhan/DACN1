@@ -1,0 +1,87 @@
+{% extends 'detector/base.html' %}
+{% block content %}
+<div class="container mx-auto max-w-6xl py-12 px-5">
+    <div class="glass-panel p-8 rounded-3xl mb-8 text-center relative overflow-hidden">
+        {% if not analysis.is_deepfake %}
+            <div class="absolute top-0 right-0 bg-green-500 text-white px-6 py-1 rounded-bl-2xl font-bold text-sm shadow-lg">
+                <i class="fas fa-check-circle"></i> VERIFIED BY DEEPTRUST
+            </div>
+        {% else %}
+            <div class="absolute top-0 right-0 bg-red-600 text-white px-6 py-1 rounded-bl-2xl font-bold text-sm shadow-lg">
+                <i class="fas fa-exclamation-triangle"></i> ALERT: MANIPULATED
+            </div>
+        {% endif %}
+
+        <h1 class="text-3xl font-bold mb-6">Báo cáo Phân tích #{{ analysis.id }}</h1>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            <div class="border-r border-gray-700">
+                <p class="text-gray-400 uppercase text-xs font-bold tracking-widest mb-2">Kết luận hệ thống</p>
+                <h2 class="text-6xl font-black {% if analysis.is_deepfake %}text-red-500{% else %}text-green-500{% endif %}">
+                    {% if analysis.is_deepfake %}FAKE{% else %}REAL{% endif %}
+                </h2>
+            </div>
+            <div>
+                <p class="text-gray-400 uppercase text-xs font-bold tracking-widest mb-2">Độ tin cậy AI</p>
+                <h2 class="text-6xl font-black text-blue-400">{{ analysis.confidence_score|floatformat:2 }}%</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <div class="glass-panel p-6 rounded-2xl border-l-4 border-purple-500 shadow-xl">
+            <h3 class="font-bold text-purple-400 mb-3 flex items-center">
+                <i class="fas fa-fingerprint mr-2"></i> File Identifier (SHA-256)
+            </h3>
+            <div class="bg-black bg-opacity-30 p-3 rounded-lg">
+                <code class="text-xs break-all text-purple-200">{{ analysis.video_hash }}</code>
+            </div>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl border-l-4 border-blue-500 shadow-xl">
+            <h3 class="font-bold text-blue-400 mb-3 flex items-center">
+                <i class="fas fa-cube mr-2"></i> Blockchain Tx Hash (Ganache)
+            </h3>
+            <div class="bg-black bg-opacity-30 p-3 rounded-lg">
+                {% if analysis.blockchain_tx_hash and analysis.blockchain_tx_hash != "Pending..." and "Error" not in analysis.blockchain_tx_hash %}
+                    <code class="text-xs break-all text-blue-200">{{ analysis.blockchain_tx_hash }}</code>
+                    <div class="mt-2 text-[10px] text-green-400 font-mono">● Giao dịch đã được ghi trên sổ cái</div>
+                {% else %}
+                    <code class="text-xs break-all text-yellow-500 italic">Đang chờ niêm phong hoặc lỗi kết nối...</code>
+                    <div class="mt-2 text-[10px] text-yellow-500 font-mono">○ Check Ganache Server (Port 7545)</div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-panel p-4 rounded-2xl shadow-2xl mb-8 bg-black bg-opacity-40">
+        <div class="flex justify-between items-center mb-4 px-2">
+            <span class="text-sm font-medium text-gray-300">Dữ liệu phân tích:</span>
+            <span class="text-xs bg-gray-700 px-3 py-1 rounded-full uppercase">{{ analysis.file_type }}</span>
+        </div>
+        {% if analysis.file_type == 'video' %}
+            <video src="{{ analysis.upload_file.url }}" controls class="w-full rounded-xl border border-gray-700 shadow-inner"></video>
+        {% else %}
+            <img src="{{ analysis.upload_file.url }}" class="w-full rounded-xl border border-gray-700">
+        {% endif %}
+    </div>
+
+    <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-6">
+        <a href="{% url 'upload_video' %}" class="w-full md:w-auto px-10 py-4 bg-gradient-to-r from-blue-600 to-blue-800 text-white font-bold rounded-xl hover:from-blue-700 hover:to-blue-900 transition-all shadow-lg text-center">
+            <i class="fas fa-redo-alt mr-2"></i> Phân tích file mới
+        </a>
+        <button onclick="window.print()" class="w-full md:w-auto px-10 py-4 bg-gray-800 text-white font-bold rounded-xl hover:bg-gray-700 transition-all text-center">
+            <i class="fas fa-file-download mr-2"></i> Xuất báo cáo PDF
+        </button>
+    </div>
+</div>
+
+<style>
+    .glass-panel {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+</style>
+{% endblock %}

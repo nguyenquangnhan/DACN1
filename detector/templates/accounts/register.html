@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DeepTrust - Đăng ký tài khoản</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-1: #0f172a; --bg-2: #0b2840;
+      --accent: #6ee7b7; --accent-2: #60a5fa;
+      --muted: rgba(255,255,255,0.75);
+      --glass-border: rgba(255,255,255,0.06);
+    }
+    body {
+      margin: 0; font-family: 'Inter', sans-serif;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(96,165,250,0.08), transparent 10%),
+                  radial-gradient(900px 400px at 90% 90%, rgba(110,231,183,0.06), transparent 10%),
+                  linear-gradient(180deg, var(--bg-1), var(--bg-2));
+      color: var(--muted); display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 32px; box-sizing: border-box;
+    }
+    .wrap { width: 100%; max-width: 980px; display: grid; grid-template-columns: 1fr 420px; gap: 28px; align-items: center; }
+
+    .hero {
+      border-radius: 14px; background: linear-gradient(135deg, rgba(255,255,255,0.03), rgba(255,255,255,0.02));
+      padding: 48px; position: relative; overflow: hidden; box-shadow: 0 8px 30px rgba(2,6,23,0.6);
+    }
+    .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: 0.55; z-index: -1; }
+    .blob.a { width: 360px; height: 360px; left: -80px; top: -60px; background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+    .blob.b { width: 260px; height: 260px; right: -60px; bottom: -80px; background: linear-gradient(135deg, rgba(96,165,250,0.22), rgba(110,231,183,0.12)); }
+
+    .logo { display: flex; gap: 12px; align-items: center; margin-bottom: 28px; text-decoration: none; }
+    .logo h2 { margin: 0; font-size: 24px; color: white; font-weight: 800; }
+    .hero h1 { margin: 0; font-size: 36px; color: white; line-height: 1.1; }
+    .hero p { margin-top: 12px; color: rgba(255,255,255,0.82); font-size: 15px; line-height: 1.6; }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid var(--glass-border); padding: 34px; border-radius: 18px;
+      backdrop-filter: blur(12px); box-shadow: 0 10px 30px rgba(2,6,23,0.6);
+    }
+    .card h3 { margin: 0 0 8px 0; color: white; font-size: 22px; font-weight: 700; }
+
+    form { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-size: 13px; color: rgba(255,255,255,0.78); font-weight: 600;}
+
+    /* Tối ưu CSS cho input để ép kiểu cho Django render */
+    .field input, .field select, .field textarea {
+      height: 46px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.1);
+      background: rgba(0,0,0,0.2); color: white; outline: none; font-size: 14px; transition: all 0.2s;
+      width: 100%; box-sizing: border-box;
+    }
+    .field input:focus { border-color: var(--accent-2); box-shadow: 0 0 0 3px rgba(96,165,250,0.2); }
+
+    /* Hộp thông báo tổng quát */
+    .alert-box { padding: 12px; border-radius: 10px; font-size: 13px; margin-bottom: 15px; border: 1px solid; text-align: center; }
+    .alert-error { background: rgba(251, 113, 133, 0.1); border-color: rgba(251, 113, 133, 0.3); color: #fb7185; }
+    .alert-success { background: rgba(110, 231, 183, 0.1); border-color: rgba(110, 231, 183, 0.3); color: #6ee7b7; }
+
+    .error-text { color: #fb7185; font-size: 11px; margin-top: 2px; font-weight: 500; }
+
+    button {
+      margin-top: 10px; height: 48px; border-radius: 12px; border: 0; cursor: pointer; font-weight: 700;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2)); color: #0f172a; font-size: 15px;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+    button:hover { opacity: 0.9; }
+    button:active { transform: translateY(2px); }
+
+    @media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } .hero { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <div class="blob a"></div> <div class="blob b"></div>
+      <a href="{% url 'landing_page' %}" class="logo">
+        <svg viewBox="0 0 64 64" width="48" height="48">
+          <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset="1" stop-color="#60a5fa"/></linearGradient></defs>
+          <rect x="6" y="6" width="52" height="52" rx="12" fill="url(#g1)" />
+          <path d="M20 36c3.5-5 8.5-9 20-9" stroke="#04203b" stroke-width="3" stroke-linecap="round" fill="none"/>
+        </svg>
+        <h2>DeepTrust.</h2>
+      </a>
+      <h1>Khởi tạo danh tính 🚀</h1>
+      <p>Trở thành một phần của mạng lưới xác thực Deepfake. Tài khoản của bạn sẽ được dùng để ký các giao dịch lên Ganache Blockchain.</p>
+    </section>
+
+    <aside class="card">
+      <h3>Đăng ký</h3>
+      <p style="margin-bottom:15px; font-size:14px; color:rgba(255,255,255,0.6);">Điền thông tin để tham gia hệ thống.</p>
+
+      {% if messages %}
+        {% for message in messages %}
+          <div class="alert-box {% if message.tags == 'error' %}alert-error{% else %}alert-success{% endif %}">
+            {{ message }}
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="alert-box alert-error">
+          {{ form.non_field_errors.0 }}
+        </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form %}
+          <div class="field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              {% for error in field.errors %}
+                <div class="error-text">⚠️ {{ error }}</div>
+              {% endfor %}
+            {% endif %}
+
+            {% if field.help_text %}
+              <p style="font-size: 10px; color: rgba(255,255,255,0.4); margin: 2px 0 0 0;">{{ field.help_text|safe }}</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <button type="submit">Tạo tài khoản</button>
+        <p style="margin-top:15px; font-size:14px; text-align:center;">
+          Đã có tài khoản? <a href="{% url 'login' %}" style="color:var(--accent-2); text-decoration:none; font-weight:600;">Đăng nhập</a>
+        </p>
+      </form>
+    </aside>
+  </div>
+</body>
+</html>

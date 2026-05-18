@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="alt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}DeepTrust - AI & Blockchain{% endblock %}</title>
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/tailwindcss/2.2.19/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        :root {
+            --page-bg: #0f172a;
+            --accent: #06b6d4;
+            --brand-text: #f8fafc;
+            --panel-bg: rgba(255,255,255,0.03);
+        }
+
+        body {
+            background-color: var(--page-bg) !important;
+            color: var(--brand-text);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .glass-panel {
+            background-color: var(--panel-bg) !important;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .animated-gradient-text {
+            background: linear-gradient(90deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #8b00ff, #ff0000);
+            background-size: 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: rainbowShift 20s linear infinite;
+        }
+
+        @keyframes rainbowShift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        /* Style để nút Đăng xuất trông như một cái link */
+        .logout-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            font: inherit;
+            cursor: pointer;
+            outline: inherit;
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="glass-panel w-full px-8 py-4 sticky top-0 z-50">
+        <div class="container flex items-center justify-between mx-auto max-w-7xl">
+            <a href="{% url 'landing_page' %}" class="flex items-center font-black text-2xl animated-gradient-text">
+                DeepTrust<span style="color: var(--accent)">.</span>
+            </a>
+
+            <div class="flex items-center space-x-5">
+                {% if user.is_authenticated %}
+                    <span class="text-sm">Chào, {{ user.username }}</span>
+
+                    <form action="{% url 'logout' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="logout-btn text-red-500 hover:underline">
+                            Đăng xuất
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}">Đăng nhập</a>
+                    <a href="{% url 'register' %}" class="px-4 py-2 text-white rounded-md" style="background-color: var(--accent)">Đăng ký</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
